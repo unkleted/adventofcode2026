@@ -31,7 +31,7 @@ while read -r line || [[ -n "$line" ]]; do
                 if [[ -z ${shortest_seq["$key"]} ]]; then
                     shortest_seq["$key"]=${line:$k:1}
                 elif [[ -n ${shortest_seq["$key"]} \
-                    && ${shortest_seq["$key"]} != ${line:$k:1} ]]; then
+                    && ${shortest_seq["$key"]} != "${line:$k:1}" ]]; then
                     fail=1
                     break
                 fi      

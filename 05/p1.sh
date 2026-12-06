@@ -17,13 +17,12 @@ done
 for (( press = 1; press <= 3; press++ )); do
     declare -a next_frontier=()
     for num in "${!frontier[@]}"; do
-        for button in ${buttons[@]}; do
+        for button in "${buttons[@]}"; do
             case $button in
                 oct)
                     # literal match
                     # echo you got an octal
-                    # result=$(printf '%o' $num)
-                    printf -v result '%o' $num
+                    printf -v result '%o' "$num"
                     ;;
                 bksp)
                     # literal match
@@ -35,13 +34,13 @@ for (( press = 1; press <= 3; press++ )); do
                     # starts with '*'
                     A=${button#\*}
                     # echo multiplying by $A
-                    result=$(( $num * $A ))
+                    result=$(( num * A ))
                     ;;
                 /*)
                     # starts with '/'
                     A=${button#/}
                     # echo dividing by $A
-                    result=$(( $num / $A ))
+                    result=$(( num / A ))
                     ;;
                 *-\>*)
                     # contains '->'
@@ -53,7 +52,7 @@ for (( press = 1; press <= 3; press++ )); do
                 *)
                     A=$button
                     # echo pressing $A
-                    if (( $num == 0 )); then
+                    if (( num == 0 )); then
                         result=$A
                     else
                         result=$num$A
@@ -64,21 +63,21 @@ for (( press = 1; press <= 3; press++ )); do
             result=$(( 10#$result ))    # strip leading 0000zeros0000
             if [[ -z ${seen[$result]} ]]; then
                 # this looks new. lets go exploring!
-                next_frontier[$result]=$press
+                next_frontier[result]=$press
             fi
         done
     done
     
     # Add numbers to seen
     for n in "${!next_frontier[@]}"; do
-        seen[$n]=$press
+        seen[n]=$press
     done
 
     # make next_frontier frontier
     unset frontier
     declare -a frontier
     for n in "${!next_frontier[@]}"; do
-        frontier[$n]=$press
+        frontier[n]=$press
     done
 
 done

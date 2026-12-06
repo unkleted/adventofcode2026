@@ -14,7 +14,7 @@ top_left_corner_candidate() {
         if [[ ${lines["$row_index"]:$i:1} == '#' ]]; then
             (( length = i - column_index ))
             if (( row_index + length <  ${#lines[@]} )); then
-                top_right_corner_candidate $row_index $column_index $i
+                top_right_corner_candidate "$row_index" "$column_index" "$i"
             fi
         fi
     done
