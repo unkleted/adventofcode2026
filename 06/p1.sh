@@ -20,17 +20,16 @@ while IFS='-' read -r id rest || [[ -n $id ]]; do
     done
 done < "$1"
 
-
 while (( ${#graph[@]} > 1 )); do
-    not_center=()
+    unset not_center
+    declare -A not_center
 
     # check for IDs with fewer than 4 neighbors. Those jerks are corners and 
     # edges and we don't want them
     for key in "${!graph[@]}"; do
         IFS=',' read -ra neighbors <<< "${graph[$key]}"
-        # declare -p neighbors
         if [[ ${#neighbors[@]} -ne  4 ]]; then
-            not_center+=("$key")
+            not_center["$key"]=42
             unset "graph[$key]"
         fi
     done
@@ -42,11 +41,9 @@ while (( ${#graph[@]} > 1 )); do
         IFS=',' read -ra neighbors <<< "${graph[$key]}"
         for i in "${!neighbors[@]}"; do
             neighbor="${neighbors[$i]}"
-            for gone in "${not_center[@]}"; do
-                if [[ $neighbor == "$gone" ]]; then
-                    unset 'neighbors[i]'
-                fi
-            done
+            if [[ -n "${not_center[$neighbor]}" ]]; then
+                unset 'neighbors[i]'
+            fi
         done
         csv=''
         for n in "${neighbors[@]}"; do
@@ -55,6 +52,5 @@ while (( ${#graph[@]} > 1 )); do
         [[ -n $csv ]] && csv=${csv:0:-1}
         graph["$key"]="$csv"
     done
-    # declare -p not_center
 done
 declare -p graph
